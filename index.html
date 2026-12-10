@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panadería La Espiga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+  <header class="encabezado">
+    <div class="contenedor encabezado__fila">
+      <a href="#inicio" class="logo">
+        <span class="logo__chico">Panadería</span>
+        <span class="logo__nombre">La Espiga</span>
+      </a>
+      <nav class="menu" aria-label="Principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#como-pedir">Cómo pedir</a>
+        <a href="#sucursales">Sucursal</a>
+      </nav>
+      <button class="boton-carrito" id="abrirCarrito" aria-label="Ver carrito">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.4 10.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span>Mi pedido</span>
+        <span class="contador" id="contador">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="portada" id="inicio">
+      <div class="contenedor portada__fila">
+        <div class="portada__texto">
+          <p class="etiqueta">Pan y pasteles del día</p>
+          <h1>Bienvenido a Panadería La Espiga</h1>
+          <p class="portada__parrafo">Escoge tu pastel o tu pan de siempre, dinos cuántos quieres y pásalo a recoger a nuestra sucursal del Centro. Si prefieres, te lo llevamos a tu casa.</p>
+          <div class="portada__botones">
+            <a href="#catalogo" class="boton boton--principal" data-ir-filtro="pastel">Ver pasteles</a>
+            <a href="#catalogo" class="boton boton--secundario" data-ir-filtro="pan">Ver pan dulce</a>
+          </div>
+        </div>
+        <figure class="portada__foto">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pan_dulce_Fonda_Garufa%2C_Colonia_Condesa.jpg?width=900"
+               alt="Charola con pan dulce recién horneado" referrerpolicy="no-referrer"
+               onerror="this.onerror=null;this.classList.add('es-respaldo');this.src='img/concha.svg'">
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Pan_dulce_Fonda_Garufa%2C_Colonia_Condesa.jpg" target="_blank" rel="noopener">Foto: Wikimedia Commons</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="catalogo" id="catalogo">
+      <div class="contenedor">
+        <div class="seccion__cabeza">
+          <h2>Nuestro catálogo</h2>
+          <div class="filtros" role="tablist" aria-label="Filtrar productos">
+            <button class="filtro activo" data-filtro="todo" role="tab" aria-selected="true">Todo</button>
+            <button class="filtro" data-filtro="pastel" role="tab" aria-selected="false">Pasteles</button>
+            <button class="filtro" data-filtro="pan" role="tab" aria-selected="false">Pan dulce</button>
+          </div>
+        </div>
+        <div class="rejilla" id="rejilla"></div>
+      </div>
+    </section>
+
+    <section class="como-pedir" id="como-pedir">
+      <div class="contenedor">
+        <h2>Cómo pedir</h2>
+        <ol class="pasos">
+          <li>
+            <span class="pasos__num">1</span>
+            <h3>Elige</h3>
+            <p>Escoge tus pasteles y tu pan. En los pasteles puedes elegir el tamaño.</p>
+          </li>
+          <li>
+            <span class="pasos__num">2</span>
+            <h3>Revisa tu pedido</h3>
+            <p>En "Mi pedido" puedes cambiar cantidades o quitar lo que ya no quieras.</p>
+          </li>
+          <li>
+            <span class="pasos__num">3</span>
+            <h3>Recoge o recibe</h3>
+            <p>Pasa por él a nuestra sucursal del Centro o te lo enviamos a domicilio.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sucursales" id="sucursales">
+      <div class="contenedor">
+        <h2>Sucursal</h2>
+        <div class="sucursales__lista" id="listaSucursales"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__fila">
+      <div>
+        <span class="logo__chico">Panadería</span>
+        <span class="logo__nombre logo__nombre--pie">La Espiga</span>
+      </div>
+      <p class="pie__nota">Página de demostración. Los pedidos no se envían a ningún lado.</p>
+    </div>
+  </footer>
+
+  <!-- Carrito -->
+  <div class="velo" id="velo" hidden></div>
+  <aside class="carrito" id="carrito" aria-label="Mi pedido" aria-hidden="true">
+    <div class="carrito__cabeza">
+      <h2>Mi pedido</h2>
+      <button class="cerrar" id="cerrarCarrito" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="carrito__lista" id="listaCarrito"></div>
+    <div class="carrito__pie">
+      <div class="fila-total"><span>Subtotal</span><strong id="subtotal">$0</strong></div>
+      <p class="carrito__nota">El costo de envío, si lo eliges, se suma en el siguiente paso.</p>
+      <button class="boton boton--principal boton--ancho" id="irPago" disabled>Continuar al pago</button>
+    </div>
+  </aside>
+
+  <!-- Pago -->
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="tituloModal">
+    <div class="modal__caja">
+      <button class="cerrar modal__cerrar" id="cerrarModal" aria-label="Cerrar">&times;</button>
+
+      <form id="formPago" novalidate>
+        <p class="paso-indicador">Paso 1 de 2 · Entrega</p>
+        <h2 id="tituloModal">¿Cómo quieres recibir tu pedido?</h2>
+
+        <div class="opciones-entrega">
+          <label class="opcion">
+            <input type="radio" name="entrega" value="recoger" checked>
+            <span class="opcion__caja">
+              <strong>Recoger en sucursal</strong>
+              <small>Sin costo</small>
+            </span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="entrega" value="domicilio">
+            <span class="opcion__caja">
+              <strong>Envío a domicilio</strong>
+              <small>+ $50</small>
+            </span>
+          </label>
+        </div>
+
+        <fieldset class="campos" id="camposRecoger">
+          <label class="campo">Sucursal
+            <select name="sucursal" required></select>
+          </label>
+          <div class="campos__doble">
+            <label class="campo">Fecha
+              <input type="date" name="fecha" required>
+            </label>
+            <label class="campo">Hora
+              <select name="hora" required></select>
+            </label>
+          </div>
+          <label class="campo">Nombre de quien recoge
+            <input type="text" name="nombreRecoge" autocomplete="name" required>
+          </label>
+        </fieldset>
+
+        <fieldset class="campos" id="camposDomicilio" hidden>
+          <label class="campo">Nombre completo
+            <input type="text" name="nombre" autocomplete="name" required>
+          </label>
+          <label class="campo">Teléfono (10 dígitos)
+            <input type="tel" name="telefono" inputmode="numeric" autocomplete="tel" required>
+          </label>
+          <label class="campo">Calle y número
+            <input type="text" name="calle" autocomplete="street-address" required>
+          </label>
+          <label class="campo">Colonia
+            <input type="text" name="colonia" required>
+          </label>
+          <label class="campo"><span>Referencias <span class="opcional">(opcional)</span></span>
+            <textarea name="referencias" rows="2" placeholder="Por ejemplo: casa de portón verde"></textarea>
+          </label>
+        </fieldset>
+
+        <div class="resumen" id="resumenPago"></div>
+
+        <button type="submit" class="boton boton--principal boton--ancho">Continuar al pago</button>
+      </form>
+
+      <form id="formMetodo" novalidate hidden>
+        <p class="paso-indicador">Paso 2 de 2 · Pago</p>
+        <h2>¿Cómo quieres pagar?</h2>
+
+        <div class="opciones-entrega">
+          <label class="opcion">
+            <input type="radio" name="metodo" value="mercadopago" checked>
+            <span class="opcion__caja">
+              <strong>Mercado Pago</strong>
+              <small>Tarjeta, efectivo en tiendas y más</small>
+            </span>
+          </label>
+          <label class="opcion">
+            <input type="radio" name="metodo" value="efectivo">
+            <span class="opcion__caja">
+              <strong>Efectivo</strong>
+              <small id="textoEfectivo">Al recoger tu pedido</small>
+            </span>
+          </label>
+        </div>
+
+        <p class="nota-simulacion" id="notaMercadoPago">Te llevaremos a la página segura de Mercado Pago para pagar. Esta tienda usa el modo de prueba de Mercado Pago: no se cobra dinero real.</p>
+
+        <div class="rechazo" id="rechazo" role="alert" hidden></div>
+
+        <div class="resumen" id="resumenMetodo"></div>
+
+        <div class="botones-paso">
+          <button type="button" class="boton boton--secundario" id="volverEntrega">Volver</button>
+          <button type="submit" class="boton boton--principal" id="botonPagar">Pagar</button>
+        </div>
+      </form>
+
+      <div class="procesando" id="procesando" hidden>
+        <div class="procesando__giro" aria-hidden="true"></div>
+        <p class="procesando__titulo">Te estamos llevando a Mercado Pago…</p>
+        <p>No cierres esta ventana.</p>
+      </div>
+
+      <div class="confirmacion" id="confirmacion" hidden>
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#5A3420" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#F4DFB4"/><path d="M20 33l8 8 16-17"/></svg>
+        <h2>¡Gracias por tu pedido!</h2>
+        <p class="confirmacion__folio">Número de pedido: <strong id="folio"></strong></p>
+        <div id="detalleConfirmacion"></div>
+        <button class="boton boton--principal" id="terminar">Seguir comprando</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script src="js/productos.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/mercadopago.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
