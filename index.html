@@ -192,11 +192,18 @@
         <h2>¿Cómo quieres pagar?</h2>
 
         <div class="opciones-entrega">
-          <label class="opcion">
-            <input type="radio" name="metodo" value="mercadopago" checked>
+          <label class="opcion" id="opcionMercadoPago" hidden>
+            <input type="radio" name="metodo" value="mercadopago">
             <span class="opcion__caja">
               <strong>Mercado Pago</strong>
               <small>Tarjeta, efectivo en tiendas y más</small>
+            </span>
+          </label>
+          <label class="opcion" id="opcionTransferencia">
+            <input type="radio" name="metodo" value="transferencia" checked>
+            <span class="opcion__caja">
+              <strong>Transferencia</strong>
+              <small>O depósito a cuenta</small>
             </span>
           </label>
           <label class="opcion">
@@ -208,7 +215,9 @@
           </label>
         </div>
 
-        <p class="nota-simulacion" id="notaMercadoPago">Te llevaremos a la página segura de Mercado Pago para pagar. Esta tienda usa el modo de prueba de Mercado Pago: no se cobra dinero real.</p>
+        <p class="nota-simulacion" id="notaTransferencia">Al confirmar te damos los datos para depositar o transferir, y puedes enviártelos por WhatsApp. Preparamos tu pedido cuando confirmemos el pago.</p>
+
+        <p class="nota-simulacion" id="notaMercadoPago" hidden>Te llevaremos a la página segura de Mercado Pago para pagar. Esta tienda usa el modo de prueba de Mercado Pago: no se cobra dinero real.</p>
 
         <div class="rechazo" id="rechazo" role="alert" hidden></div>
 
@@ -241,6 +250,8 @@
   <script src="js/productos.js"></script>
   <script src="js/carrito.js"></script>
   <script src="js/mercadopago.js"></script>
+  <script src="js/transferencia.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

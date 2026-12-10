@@ -3,7 +3,7 @@
   "private": true,
   "description": "Demostración de tienda en línea con pago de Mercado Pago en modo de prueba",
   "scripts": {
-    "test": "node --test tests/carrito.test.js tests/mercadopago.test.js tests/api.test.js"
+    "test": "node --test tests/carrito.test.js tests/mercadopago.test.js tests/api.test.js tests/transferencia.test.js"
   },
   "engines": {
     "node": ">=20"

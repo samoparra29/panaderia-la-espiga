@@ -246,7 +246,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .modal__caja { position: relative; background: var(--crema); border-radius: 18px; width: min(560px, 100%); padding: 28px; max-height: calc(100vh - 32px); overflow-y: auto; }
 .modal__cerrar { position: absolute; top: 14px; right: 14px; }
 .modal h2 { font-size: 1.6rem; padding-right: 30px; }
-.opciones-entrega { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.opciones-entrega { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .opcion input { position: absolute; opacity: 0; pointer-events: none; }
 .opcion__caja {
   display: flex; flex-direction: column; gap: 2px; height: 100%;
@@ -334,3 +334,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .confirmacion__pago { margin: 6px 0 0; font-weight: 700; color: #3F6B2A; }
 .confirmacion__pago.es-pendiente { color: var(--terracota-osc); }
 
+
+/* ---------- Datos para depositar ---------- */
+.datos-deposito { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--blanco); border: 2px solid var(--mostaza); }
+.datos-deposito__titulo { margin: 0 0 8px; font-weight: 800; }
+.datos-deposito__aviso { margin: 0 0 10px; padding: 6px 10px; border-radius: 8px; background: #F8E1DB; color: #7E2A21; font-weight: 700; font-size: .9rem; }
+.datos-deposito dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+.datos-deposito dt { font-weight: 800; }
+.datos-deposito dd { margin: 0; }
+.datos-deposito__clabe { font-variant-numeric: tabular-nums; letter-spacing: .04em; font-weight: 700; }
+.datos-deposito__botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.datos-deposito__botones .boton { flex: 1 1 160px; padding: 10px 14px; }
+.boton--whatsapp { background: #2F7D4F; color: var(--blanco); }
+.boton--whatsapp:hover { background: #24653F; }

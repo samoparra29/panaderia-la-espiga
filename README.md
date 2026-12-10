@@ -2,7 +2,8 @@
 
 Tienda en línea de demostración con catálogo, carrito, entrega en sucursal o a domicilio, y pago con **Mercado Pago en modo de prueba**, en el que no se cobra dinero real.
 
-- Con doble clic en `index.html` (o con Live Server) funciona todo menos Mercado Pago: el pago en efectivo sí funciona.
+- Formas de pago: **transferencia o depósito** (con botón para copiar los datos y para enviarlos por WhatsApp), **efectivo** y **Mercado Pago**. Mercado Pago solo aparece cuando la variable `MP_ACCESS_TOKEN` está configurada en Vercel.
+- Con doble clic en `index.html` (o con Live Server) funciona todo menos Mercado Pago.
 - Para pagar con Mercado Pago, la página tiene que estar publicada en internet (por ejemplo, en Vercel), porque Mercado Pago no regresa a direcciones locales como `localhost`.
 
 ## Archivos
@@ -11,6 +12,8 @@ Tienda en línea de demostración con catálogo, carrito, entrega en sucursal o 
 - `js/carrito.js`: lógica del carrito, límites (5 pasteles, 20 piezas de pan), envío ($50), horarios y validación.
 - `js/mercadopago.js`: arma la preferencia de pago y lee el resultado cuando el cliente regresa de Mercado Pago.
 - `api/crear-preferencia.js`: función de servidor (Vercel). Recalcula los precios con el catálogo y crea el pago en Mercado Pago. La clave privada solo se lee de la variable `MP_ACCESS_TOKEN`.
+- `js/config.js`: datos de la cuenta para transferencia o depósito. **Vienen de ejemplo** (CLABE de ceros, con el aviso "no deposites"). Para usar una cuenta real, cambia banco, titular y CLABE y pon `esEjemplo: false`.
+- `js/transferencia.js`: arma el texto con los datos para depositar y el enlace de WhatsApp.
 - `js/app.js`: todo lo que se ve en pantalla.
 - `css/estilos.css`: colores y estilos (las variables de color están al inicio).
 - `img/`: ilustraciones de respaldo para cuando una foto no carga.
@@ -48,6 +51,6 @@ Documentación: [Realizar compras de prueba](https://www.mercadopago.com.mx/deve
 
 ## Pruebas
 
-`npm test` (o `node --test tests/carrito.test.js tests/mercadopago.test.js tests/api.test.js`).
+`npm test` (o `node --test tests/carrito.test.js tests/mercadopago.test.js tests/api.test.js tests/transferencia.test.js`).
 
 Las pruebas simulan la respuesta de Mercado Pago. La conexión real se comprueba con la compra de prueba de arriba.

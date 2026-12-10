@@ -17,9 +17,20 @@ let fetchOriginal;
 test.beforeEach(() => { fetchOriginal = global.fetch; process.env.MP_ACCESS_TOKEN = 'TEST'; });
 test.afterEach(() => { global.fetch = fetchOriginal; delete process.env.MP_ACCESS_TOKEN; });
 
-test('solo acepta POST', async () => {
-  const res = resFalso();
+test('GET dice si Mercado Pago está configurado, sin mostrar la clave', async () => {
+  let res = resFalso();
   await handler(req({ method: 'GET' }), res);
+  assert.strictEqual(res.statusCode, 200);
+  assert.deepStrictEqual(res.cuerpo, { mercadoPago: true });
+  delete process.env.MP_ACCESS_TOKEN;
+  res = resFalso();
+  await handler(req({ method: 'GET' }), res);
+  assert.deepStrictEqual(res.cuerpo, { mercadoPago: false });
+});
+
+test('otros métodos responden 405', async () => {
+  const res = resFalso();
+  await handler(req({ method: 'PUT' }), res);
   assert.strictEqual(res.statusCode, 405);
 });
 

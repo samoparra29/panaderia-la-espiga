@@ -7,8 +7,12 @@ const { armarPreferencia } = require('../js/mercadopago.js');
 const URL_PREFERENCIAS = 'https://api.mercadopago.com/checkout/preferences';
 
 module.exports = async function crearPreferencia(req, res) {
+  // GET: la página pregunta si Mercado Pago está listo (nunca se devuelve la clave).
+  if (req.method === 'GET') {
+    return res.status(200).json({ mercadoPago: Boolean(process.env.MP_ACCESS_TOKEN) });
+  }
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Usa POST.' });
   }
 

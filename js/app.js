@@ -2,6 +2,8 @@
 (function () {
   const C = window.Carrito;
   const MP = window.MercadoPago;
+  const T = window.Transferencia;
+  const CUENTA = window.CONFIG_PAGO && window.CONFIG_PAGO.transferencia;
   const PRODUCTOS = window.PRODUCTOS;
   const $ = sel => document.querySelector(sel);
 
@@ -345,12 +347,15 @@
   function metodoActual() { return formMetodo.metodo.value; }
 
   function pintarPaso2() {
-    const mp = metodoActual() === 'mercadopago';
+    const metodo = metodoActual();
     const dom = datosEntrega.entrega === 'domicilio';
     $('#textoEfectivo').textContent = dom ? 'Al recibir tu pedido' : 'Al recoger tu pedido';
-    $('#notaMercadoPago').hidden = !mp;
+    $('#notaMercadoPago').hidden = metodo !== 'mercadopago';
+    $('#notaTransferencia').hidden = metodo !== 'transferencia';
     const total = dinero(C.total(estado, datosEntrega.entrega));
-    $('#botonPagar').textContent = mp ? 'Pagar ' + total + ' con Mercado Pago' : 'Confirmar pedido';
+    $('#botonPagar').textContent = metodo === 'mercadopago' ? 'Pagar ' + total + ' con Mercado Pago'
+      : metodo === 'transferencia' ? 'Ver datos para depositar ' + total
+      : 'Confirmar pedido';
     $('#resumenMetodo').innerHTML = `
       <div class="fila-total"><span>Productos (${C.piezas(estado)})</span><span>${dinero(C.subtotal(estado))}</span></div>
       <div class="fila-total"><span>Envío</span><span>${dom ? dinero(C.COSTO_ENVIO) : 'Gratis'}</span></div>
@@ -365,8 +370,23 @@
     $('.modal__caja').scrollTop = 0;
   }
 
+  // Mercado Pago solo aparece si el servidor tiene el token configurado.
+  let mpDisponible = false;
+  function metodoInicial() { return mpDisponible ? 'mercadopago' : (CUENTA ? 'transferencia' : 'efectivo'); }
+  async function checarMercadoPago() {
+    if (location.protocol === 'file:') return;
+    try {
+      const r = await fetch('/api/crear-preferencia', { signal: AbortSignal.timeout(5000) });
+      const datos = await r.json();
+      mpDisponible = r.ok && datos.mercadoPago === true;
+    } catch (e) { mpDisponible = false; }
+    $('#opcionMercadoPago').hidden = !mpDisponible;
+    if (formMetodo.hidden) formMetodo.metodo.value = metodoInicial();
+  }
+  $('#opcionTransferencia').hidden = !CUENTA;
+
   function reiniciarPaso2() {
-    formMetodo.metodo.value = 'mercadopago';
+    formMetodo.metodo.value = metodoInicial();
     $('#rechazo').hidden = true;
     $('#botonPagar').disabled = false;
   }
@@ -446,8 +466,8 @@
     ev.preventDefault();
     if (procesando) return;
     $('#rechazo').hidden = true;
-    if (metodoActual() === 'efectivo') {
-      confirmar(datosEntrega, { metodo: 'efectivo' });
+    if (metodoActual() === 'efectivo' || metodoActual() === 'transferencia') {
+      confirmar(datosEntrega, { metodo: metodoActual() });
       return;
     }
     irAMercadoPago();
@@ -491,7 +511,8 @@
     $('#detalleConfirmacion').innerHTML = entrega +
       `<ul>${estado.items.map(i => `<li>${i.cantidad} × ${escapar(i.nombre)}${i.tamano ? ' (' + NOMBRE_TAMANO[i.tamano].toLowerCase() + ')' : ''}</li>`).join('')}</ul>
        <p style="margin:10px 0 0"><strong>Total: ${dinero(C.total(estado, datos.entrega))}</strong></p>
-       <p class="confirmacion__pago${pago.estado === 'pendiente' ? ' es-pendiente' : ''}">${textoPago(pago, dom)}</p>`;
+       <p class="confirmacion__pago${pago.estado === 'pendiente' || pago.metodo === 'transferencia' ? ' es-pendiente' : ''}">${textoPago(pago, dom)}</p>`
+      + (pago.metodo === 'transferencia' ? htmlDeposito(folio, C.total(estado, datos.entrega)) : '');
     form.hidden = true;
     formMetodo.hidden = true;
     $('#procesando').hidden = true;
@@ -500,7 +521,48 @@
     form.reset();
     actualizar({ items: [] });
   }
+  // Bloque con los datos para depositar, más copiar y enviar por WhatsApp.
+  let mensajeDeposito = '';
+  function htmlDeposito(folio, total) {
+    mensajeDeposito = T.mensajeTransferencia({ folio, total, cuenta: CUENTA });
+    return `<div class="datos-deposito">
+      <p class="datos-deposito__titulo">Datos para depositar o transferir</p>
+      ${CUENTA.esEjemplo ? '<p class="datos-deposito__aviso">Datos de ejemplo: no deposites a esta cuenta.</p>' : ''}
+      <dl>
+        <dt>Monto</dt><dd><strong>${dinero(total)}</strong></dd>
+        <dt>Banco</dt><dd>${escapar(CUENTA.banco)}</dd>
+        <dt>Titular</dt><dd>${escapar(CUENTA.titular)}</dd>
+        <dt>CLABE</dt><dd class="datos-deposito__clabe">${escapar(T.formatearClabe(CUENTA.clabe))}</dd>
+        <dt>Referencia</dt><dd>${escapar(folio)}</dd>
+      </dl>
+      <div class="datos-deposito__botones">
+        <button type="button" class="boton boton--secundario" id="copiarDatos">Copiar datos</button>
+        <a class="boton boton--whatsapp" id="enviarWhatsApp" href="${T.enlaceWhatsApp(mensajeDeposito)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      </div>
+    </div>`;
+  }
+
+  async function copiarTexto(texto) {
+    try { await navigator.clipboard.writeText(texto); return true; } catch (e) {
+      const t = document.createElement('textarea');
+      t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      t.remove();
+      return ok;
+    }
+  }
+  $('#confirmacion').addEventListener('click', async ev => {
+    if (!ev.target.closest('#copiarDatos')) return;
+    const ok = await copiarTexto(mensajeDeposito);
+    avisar(ok ? 'Datos copiados. Pégalos en la app de tu banco.' : 'No se pudo copiar; selecciona los datos y cópialos a mano.', !ok);
+  });
+
   function textoPago(pago, dom) {
+    if (pago.metodo === 'transferencia') {
+      return 'Pendiente de pago: preparamos tu pedido cuando confirmemos tu depósito.';
+    }
     const op = pago.paymentId ? ` Operación ${escapar(pago.paymentId)}.` : '';
     if (pago.metodo === 'mercadopago') {
       return pago.estado === 'pendiente'
@@ -523,4 +585,5 @@
   pintarCatalogo();
   pintarCarrito();
   atenderRegreso();
+  checarMercadoPago();
 })();
